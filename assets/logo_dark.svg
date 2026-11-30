@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="150" viewBox="0 -8 760 158">
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="126" viewBox="22 18 500 126">
   <!-- IMU chip: noisy signal in, clean signal out -->
   <g transform="translate(92,76) scale(0.66) translate(-92,-76)">
     <rect x="38" y="22" width="108" height="108" rx="18" fill="#161b22" stroke="#7986CB" stroke-width="6"/>
