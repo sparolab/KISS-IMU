@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo_dark.svg" />
-    <img src="assets/logo_light.svg" alt="KISS-IMU: Keep IMU Stable and Strong" width="380" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/kiss_imu_logo_dark.svg" />
+    <img src="assets/kiss_imu_logo_light.svg" alt="KISS-IMU: Keep IMU Stable and Strong" width="380" />
   </picture>
   <br />
   <a href="#package-installation"><img src="https://img.shields.io/badge/Python-3670A0?logo=python&logoColor=ffdd54" /></a>
