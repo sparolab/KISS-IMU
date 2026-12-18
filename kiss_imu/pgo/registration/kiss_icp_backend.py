@@ -10,7 +10,7 @@ from .base import Registration, RegistrationResult, register
 class KissICP(Registration):
     def __init__(self, voxel=1.0, max_points_per_voxel=20, max_range=100.0, max_num_iterations=500,
                  convergence_criterion=1e-4, num_threads=0, initial_threshold=2.0, min_motion_th=0.1,
-                 source_voxel=None):
+                 source_voxel=None, **_unused):        # leftover small_gicp keys from the merged base config
         from kiss_icp.pybind import kiss_icp_pybind as kp
         self.kp = kp
         self.voxel, self.max_pts, self.max_range = voxel, max_points_per_voxel, max_range

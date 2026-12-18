@@ -1,0 +1,5 @@
+# robot2 V2 (gate Addendum E.1): avia.yaml with KISS-ICP as the LO registration; nothing else changed.
+base: avia.yaml
+lo:
+  registration: {name: kiss_icp, voxel: 1.0, max_points_per_voxel: 20, max_range: 100.0, num_threads: 4}
+  info: {mode: fixed, rot_sigma: 0.01, pos_sigma: 0.05}   # KISS-ICP has no Hessian

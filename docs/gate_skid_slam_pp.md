@@ -89,3 +89,7 @@ report that and stop (no TEST run).
 "ICP만 바꿔보자: KISS-IMU의 GICP를 KISS-ICP로". Only V2 (KISS-ICP registration, everything else as committed) is
 tried; V0 is run on DEV only as the reference. V1/V3/V4 dropped. Rule unchanged: V2 must beat FAST-LIO on robot2 DEV
 (312-600 s) to get its single TEST run.
+
+## Addendum E.2 (2026-12-18 ~15:15, before any DEV result): one more robot2 DEV candidate
+Hogyun: trust the IMU rotation more. V2r = V2 (avia_kissicp.yaml) + lo.info.rot_sigma = 0.05 (was 0.01): rotation
+led by the IMU, position by KISS-ICP. Same DEV rule; at most one TEST run for the single DEV winner of {V2, V2r}.
