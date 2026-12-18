@@ -47,3 +47,13 @@ Per SKiD-SLAM++: part 1 cannot be prepared alone (no still start). DEV = prep.py
 both estimators run continuously over the whole 600 s, scored ONLY on 312-600 s: the TUM is cut to that window and
 eval_traj.py anchors it at the GT pose at its first stamp (segment ATE / final error). Same cut for FAST-LIO and KISS-IMU.
 FAST-LIO via SKiD-SLAM++'s run_fastlio.sh and its build (read-only), sensor per lio_common.SENSOR.
+
+## Addendum D (2026-12-18 13:21, before any TEST accuracy was read): training latency
+The first TEST robot1 warm-start run trained on ONE CPU core (GPU held for SKiD-SLAM++ run 9): 860 s for the training, so
+with latency=measured the hand-over would fall at +890 s, after the 300 s bag ends, i.e. a raw-IMU run in disguise. It was
+stopped and set aside (runs/test/_void_*), never evaluated. Rule from here on:
+- PRIMARY warm-start runs train on the GPU (as a robot with an onboard GPU would), latency = measured wall time of that
+  training, hand-over at t0 + 30 s + latency. Run only once SKiD-SLAM++ releases the GPU.
+- SECONDARY (reported, not gating): latency 0, hand-over at t0 + 30 s: the method's ceiling with instant training (the
+  README's "released checkpoint at 30 s" row is the same idea).
+- The raw-IMU ablation needs no training and runs now on core 19.
