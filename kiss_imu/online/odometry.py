@@ -65,13 +65,15 @@ def _snapshot(pgo):
     """What WarmStart._train reads from the PGO, copied so the running PGO can go on."""
     x = pgo.graph.states[pgo.graph.newest_key].copy()
     return SimpleNamespace(log=[dict(r) for r in pgo.log], smoothed=[r.copy() for r in pgo.smoothed],
-                           graph=SimpleNamespace(states={0: x}, newest_key=0), estimate_bias=pgo.estimate_bias)
+                           graph=SimpleNamespace(states={0: x}, newest_key=0), estimate_bias=pgo.estimate_bias,
+                           t0=float(pgo.online[0][0]))
 
 
 def _train_job(cfg, cfg_path, seq, out_dir, snap, t, device):
     """Child-process entry (and the sync path): train, return the checkpoint path, window and info."""
     WarmStart = _warmstart_class()
     ws = WarmStart(cfg, cfg_path or os.path.join(ROOT, 'configs', 'warmstart.yaml'), seq, out_dir, device)
+    ws.t0 = snap.t0                      # WarmStart.__call__ sets this from the PGO's first pose
     tic = time.time()
     ws._train(snap, t)
     return dict(ckpt=ws.ckpt, window=ws.window, info=ws.info, wall_s=time.time() - tic)
