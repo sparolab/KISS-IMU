@@ -105,3 +105,16 @@ Verdict (E.1/E.2): neither V2 nor V2r beats FAST-LIO on DEV -> no TEST run. KISS
 than its GICP LO by ~8x here. V0 beats FAST-LIO on DEV but failed TEST (one degenerate stand-still at 67-71 s);
 DEV holds no such event, so it cannot select a fix for it. Secondary TEST (latency 0): robot1 0.187/0.217,
 robot2 2.355/2.662, robot3 0.007/0.008: the denoiser does not change the picture.
+
+## Addendum F (2026-12-18 ~15:55, before any run of these variants): stand-still / degeneracy handling for robot2
+Hogyun: go ahead with stationarity + degeneracy handling. Variants (configs/sim/avia.yaml + one block each):
+- Z  zupt: IMU-only stationarity test per scan interval (mean |gyr| < 0.03 rad/s and std |acc| < 0.15 m/s^2, values
+     fixed now) -> zero-velocity factor (0.01 m/s) + position hold p_j = p_i (0.005 m) on that node.
+- D  degeneracy: LO information keeps only Hessian eigen-directions with eigenvalue >= 0.1 x the running median of
+     accepted scans' min eigenvalue (others get only the floor), instead of the full Hessian.
+- ZD both.
+DEV (no real degeneracy in part 1): (a) the plain robot2 DEV of Result 2 (must not get worse than V0 by > 0.01 m),
+(b) DEV-stress: same bag, scans in 5 s windows starting at 330, 390, 450, 510, 570 s cropped to a 20 deg azimuth
+sector (a synthetic narrow view; windows fixed now, chosen without looking at the trajectory). Pick: lowest (b) ATE
+among variants that pass (a); it gets ONE TEST run (part 0) against FAST-LIO 0.626 / 0.888. None better than V0 on
+(b) -> report, no TEST run.
