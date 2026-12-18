@@ -18,6 +18,10 @@ export SKID_TBAI_ENV=/tmp/tbai_env SKID_RERUN=false SKID_RVIZ=false SKID_GAZEBO_
 export SKID_COOP_CBBA=on SKID_COOP_KEEP=on SKID_COOP_ROUTE_GATE=on SKID_COOP_MAPDUMP=on SKID_MASK_TEAMMATES=on
 export SKID_COOP_NO_EXHAUSTED_PIN=on SKID_TBAI_TWIST=on SKID_WHOLE_TEAM_WAIT=explore SKID_ROBOT_GRAPH_NOISE=marginal
 export SKID_ART_GOAL_FIX=on SKID_ART_LOG_GOAL_CHECK=true SKID_ART_REFUSAL_DUMP_S=10 SKID_COOP_WAY_PROGRESS=on
-(bash /kiss/tools/baro/record_anymal.sh $OUT $SLOT > $OUT/record.log 2>&1) &   # full robot2 topics + GT
+bash /kiss/tools/baro/record_anymal.sh $OUT $SLOT > $OUT/record.log 2>&1 &   # full robot2 topics + GT
+REC=$!
 bash scripts/run_scene.sh
-echo "[$(date +%T)] run_scene exit $? run=$(cat $OUT/LAST_RUN_$SLOT 2>/dev/null)"
+rc=$?
+echo "[$(date +%T)] run_scene exit $rc run=$(cat $OUT/LAST_RUN_$SLOT 2>/dev/null)"
+kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null   # close the bag (rosbag record does not exit when the master goes)
+echo "[$(date +%T)] recorder closed: $(ls $OUT/anymal_full.bag* 2>/dev/null)"

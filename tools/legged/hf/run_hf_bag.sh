@@ -1,6 +1,6 @@
 #!/bin/bash
 # FAST-LIO + leg velocity + IMU through Holistic Fusion (anymal_estimator_graph), replayed from a recorded bag.
-# Run inside the kissimu-hf container. usage: run_hf_bag.sh BAG LEG_ODOM_BAG OUTDIR [PORT] [RATE]
+# Run inside the kissimu-hf container. usage: run_hf_bag.sh BAG LEG_ODOM_BAG|none OUTDIR [PORT] [RATE]
 # Static TFs (robot2 sim): base -> imu = LiDAR = FAST-LIO body at (0.25, 0, 0.45), identity rotation.
 set -u
 BAG=$1; LEG=$2; OUT=$3; PORT=${4:-15911}; RATE=${5:-1.0}
@@ -20,7 +20,8 @@ roslaunch anymal_estimator_graph anymal_estimator_graph.launch using_gnss_unary:
 sleep 8
 rosbag record -O "$OUT/hf_out.bag" /holistic_fusion/est_odometry_world_imu /holistic_fusion/opt_odometry_world_imu > /dev/null 2>&1 & REC=$!
 sleep 2
-rosbag play --clock -q -r $RATE "$BAG" "$LEG" --topics /robot2/imu/data /robot2/fastlio/odometry /leg/odometry > "$OUT/play.log" 2>&1
+LEGBAG=""; [ "$LEG" != none ] && LEGBAG="$LEG"
+rosbag play --clock -q -r $RATE "$BAG" $LEGBAG --topics /robot2/imu/data /robot2/fastlio/odometry /leg/odometry > "$OUT/play.log" 2>&1
 sleep 5
 kill -INT $REC; sleep 3; kill -INT $HF; sleep 5
 kill $T1 $T2 $RC 2>/dev/null; wait 2>/dev/null
