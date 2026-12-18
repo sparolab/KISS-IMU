@@ -84,3 +84,8 @@ Candidates (all with the committed configs/sim/avia.yaml otherwise, warm-start a
 - V4 best of V1/V2 + V3
 Pick: lowest DEV segment ATE among variants without divergence; ties -> fewer changes. If none beats FAST-LIO on DEV,
 report that and stop (no TEST run).
+
+## Addendum E.1 (2026-12-18 ~15:05, before any DEV result): narrowed by Hogyun
+"ICP만 바꿔보자: KISS-IMU의 GICP를 KISS-ICP로". Only V2 (KISS-ICP registration, everything else as committed) is
+tried; V0 is run on DEV only as the reference. V1/V3/V4 dropped. Rule unchanged: V2 must beat FAST-LIO on robot2 DEV
+(312-600 s) to get its single TEST run.
