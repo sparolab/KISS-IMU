@@ -71,3 +71,16 @@ LO Hessian min eigenvalue drops from 1e2-1e3 to 12-20 (Avia narrow FOV, degenera
 estimates are still accepted (0.2-0.9 m jumps per scan). Both runs share it; their 0.35 m gap appears before
 hand-over (run-to-run variation, not the denoiser). Training latency (180-195 s on a 3090) leaves <= 120 s of
 corrected IMU: the denoiser is not tested by this primary run. Secondary (latency 0) running.
+
+## Addendum E (2026-12-18 ~14:55, before any DEV result): robot2-only method selection
+Hogyun: only the ANYmal (robot2) matters now; idea: KISS-ICP inside KISS-IMU. Selection uses robot2 DEV ONLY
+(Addendum C window 312-600 s); TEST part 0 is run ONCE with the selected variant, compared with FAST-LIO 0.626/0.888.
+Candidates (all with the committed configs/sim/avia.yaml otherwise, warm-start as in the primary run):
+- V0 as committed (small_gicp GICP, keyframe submap)
+- V1 lo.map.name=voxel_hash (KISS-ICP-style local voxel map, small_gicp registration)
+- V2 KISS-ICP registration (kiss_icp 1.2.3 point-to-point ICP on its own voxel map, adaptive threshold) as the LO,
+  information = fixed sigmas (KISS-ICP gives no Hessian)
+- V3 V0 + lo.gate.mahalanobis = 16.81 (chi2 6 dof, 99 %): reject LO that disagrees with the IMU prediction
+- V4 best of V1/V2 + V3
+Pick: lowest DEV segment ATE among variants without divergence; ties -> fewer changes. If none beats FAST-LIO on DEV,
+report that and stop (no TEST run).
