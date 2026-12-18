@@ -173,3 +173,15 @@ FROZEN for TEST (seed 307, run once): KISS-IMU+leg = avia_leg.yaml with sigma 0.
 FAST-LIO+HF = overrides above, leg velocity on (Addendum G method); HF without leg reported as ablation only.
 Gate unchanged: a method wins if ATE and final < FAST-LIO's on TEST, no divergence; real time (KISS-IMU replay
 68 ms/scan at 10 Hz scans on 6-8 shared BARO cores).
+
+## Result 4 (2026-12-18 ~18:10): TEST seed 307, run once with the Addendum I settings (ATE / final / max, m)
+- FAST-LIO (recorded live): 0.420 / 0.484 / 0.503
+- KISS-IMU V0: 0.100 / 0.092 / 0.438 (no divergence on this TEST; it diverged on full DEV and on the old TEST)
+- KISS-IMU + leg (sigma 0.05, spread 0): 1.050 / 1.075 / 1.215 -> FAILS the gate
+- FAST-LIO + HF with leg velocity (frozen candidate): 0.553 / 0.514 -> FAILS the gate
+- FAST-LIO + HF without leg (ablation, not a declared candidate): 0.299 / 0.312 (DEV 0.622 / 0.751 vs FAST-LIO 0.787 / 0.907)
+Decision by the gate: neither legged candidate wins -> robot2 keeps FAST-LIO. V0 passes this TEST but is not
+adopted: it diverged on full DEV (stand-still degeneracy), so it is not reliable across seeds.
+Reading: our kinematic leg velocity hurts (x RMS 0.20 m/s vs GT; slip/gait), in both graphs. HF's gain comes
+from its IMU smoother around FAST-LIO, not from the leg term; adopting HF without leg would need its own
+pre-declared gate and a fresh TEST seed (not this one).
