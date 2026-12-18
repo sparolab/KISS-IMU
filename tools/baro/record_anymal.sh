@@ -10,4 +10,4 @@ export ROS_MASTER_URI=http://127.0.0.1:$((14611 + 10 * SLOT)) ROS_IP=127.0.0.1
 until rostopic list >/dev/null 2>&1; do sleep 1; done
 exec nice -n 19 rosbag record -q --lz4 -O $OUT/anymal_full.bag /tf_static /gazebo/model_states \
   /robot2/velodyne_points /robot2/imu/data /robot2/joint_states /robot2/tbai/state \
-  /robot2/fastlio/odometry /robot2/fastlio/points /robot2/fastlio/imu /robot2/lio_core/odometry /robot2/state_estimation
+  /robot2/fastlio/odometry /robot2/fastlio/points /robot2/fastlio/imu /robot2/lio_core/odometry /robot2/lio_core/odometry_fl /holistic_fusion/est_odometry_world_imu /robot2/state_estimation
