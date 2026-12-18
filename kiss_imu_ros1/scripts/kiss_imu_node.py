@@ -57,6 +57,7 @@ class Node:
         self.odo = OnlineKissImu(cfg, cfg_path, out_dir=self.out_dir or os.path.join('/tmp', 'kiss_imu_' + rospy.get_name().strip('/').replace('/', '_')),
                                  device=dev, R_I_L=ext.get('R_I_L'), t_I_L=ext.get('t_I_L'), log=rospy.loginfo)
         self.offset = self.odo.scan_time_offset
+        self.scan_stamps = {}
         self.frame = rospy.get_param('~frame', 'first')
         self.odom_frame = rospy.get_param('~odom_frame', 'camera_init')
         self.body_frame = rospy.get_param('~body_frame', 'body')
@@ -95,7 +96,19 @@ class Node:
     def on_points(self, m):
         with self.cv:
             self.q.append(('p', m.header.stamp.to_sec(), m, None))
+            self.scan_stamps[m.header.stamp.to_sec()] = m.header.stamp   # exact header stamp, re-used on output
             self.cv.notify()
+
+    def scan_stamp(self, t):
+        """The scan's own header stamp (rospy.Time.from_sec(float) truncates, e.g. 1 ns early on a 1 ms grid)."""
+        with self.cv:
+            for k in [k for k in self.scan_stamps if k < t - 5.0]:
+                del self.scan_stamps[k]
+            if self.scan_stamps:
+                k = min(self.scan_stamps, key=lambda k: abs(k - t))
+                if abs(k - t) < 1e-3:
+                    return self.scan_stamps[k]
+        return rospy.Time.from_sec(t)
 
     # ------------------------------------------------------------------ worker
     def run(self):
@@ -123,7 +136,7 @@ class Node:
 
     def publish(self, r):
         T = r.T if self.frame == 'first' else r.T_world
-        stamp = rospy.Time.from_sec(r.t - self.offset)
+        stamp = self.scan_stamp(r.t - self.offset)
         q = Rotation.from_matrix(T[:3, :3]).as_quat()
         o = Odometry()
         o.header.stamp, o.header.frame_id, o.child_frame_id = stamp, self.odom_frame, self.body_frame
