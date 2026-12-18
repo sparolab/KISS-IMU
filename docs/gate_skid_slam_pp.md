@@ -138,3 +138,13 @@ Caveat: the synthetic crop is far milder than the TEST failure: LO min eigenvalu
 (13x below DEV median 2.3e4) vs 12-20 at TEST 67-71 s; V0 itself barely degrades (0.033 -> 0.038). This DEV
 cannot select a fix for the TEST event; a DEV recording with a real stand-still degeneracy is needed.
 Plain-DEV run of Z stopped (not needed by the rule).
+
+## Addendum G (2026-12-18 ~16:30, before any run of it): ANYmal = FAST-LIO kept + Holistic Fusion with leg odometry
+Hogyun: best is not to replace FAST-LIO; look for a legged LIO that uses the joint values; Holistic Fusion (ETH RSL,
+github leggedrobotics/holistic_fusion @6e2b3a8) chosen. Plan: FAST-LIO unchanged; HF fuses IMU + FAST-LIO pose (as
+drifting LiDAR odometry) + a leg-velocity unary from our kinematic leg odometry (joint_states + tbai contact flags +
+the ANYmal C URDF; stance-foot velocity = 0), output = the robot's odometry.
+The aFG0YA bags have no joint states, so a NEW split is needed: two new solo-ANYmal Campus recordings (SKID_SOLO=robot2,
+FAST-LIO backend, m3h-solo + kissimu-dev on BARO) with /robot2/{velodyne_points,imu/data,joint_states,tbai/state,
+fastlio/odometry} + GT: DEV = seed 211, TEST = seed 307, each 600 s. TEST is only replayed once, after HF settings are
+fixed on DEV. Gate: HF ATE and final error < FAST-LIO's on TEST, no divergence, real time. Reported whatever happens.
