@@ -41,3 +41,9 @@ selects backends per robot (SKID_R<N>_LIO_BACKEND). Per-robot swap gate for robo
 + validity + real time (p95 < 100 ms for the robot2 instance while the other two run FAST-LIO). robot1/robot3 keep FAST-LIO
 unless they pass the original gate. CM's note applies: the same per-robot odometry must then be used by every method in the
 results table, baselines included.
+
+## Addendum C (2026-12-18 13:20, before any DEV run): DEV protocol
+Per SKiD-SLAM++: part 1 cannot be prepared alone (no still start). DEV = prep.py on lio_0 + lio_1 joined (true start),
+both estimators run continuously over the whole 600 s, scored ONLY on 312-600 s: the TUM is cut to that window and
+eval_traj.py anchors it at the GT pose at its first stamp (segment ATE / final error). Same cut for FAST-LIO and KISS-IMU.
+FAST-LIO via SKiD-SLAM++'s run_fastlio.sh and its build (read-only), sensor per lio_common.SENSOR.
