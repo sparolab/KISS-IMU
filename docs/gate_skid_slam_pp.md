@@ -125,3 +125,16 @@ IMU, but the standing ANYmal's sim IMU jitters. Measured on DEV only (t >= 312.3
 standing intervals have mean |gyr| p99 0.009 rad/s but std |acc| p50 0.65 / p99 1.43 m/s^2; moving (> 0.1 m/s) mean
 |gyr| p50 0.18. New thresholds: mean |gyr| < 0.015 and std |acc| < 1.5 -> standing recall 0.994, moving false
 positives 0.000, slow 0.02-0.1 m/s flagged 0.21. Everything else in F unchanged.
+
+## Result 3 (2026-12-18 ~16:45): Addendum F, robot2 DEV-stress (5 x 5 s windows cropped to 20 deg)
+| variant | ATE | final |
+|---|---|---|
+| V0 | 0.038 | 0.024 |
+| Z (ZUPT) | 0.044 | 0.020 |
+| D (degenerate directions dropped) | 1.368 | 2.079 |
+| ZD | 0.069 | 0.023 |
+Verdict: none beats V0 on DEV-stress -> no TEST run (rule F). D is harmful (directions left to the IMU drift).
+Caveat: the synthetic crop is far milder than the TEST failure: LO min eigenvalue in the windows median 1.7e3
+(13x below DEV median 2.3e4) vs 12-20 at TEST 67-71 s; V0 itself barely degrades (0.033 -> 0.038). This DEV
+cannot select a fix for the TEST event; a DEV recording with a real stand-still degeneracy is needed.
+Plain-DEV run of Z stopped (not needed by the rule).
