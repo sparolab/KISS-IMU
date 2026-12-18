@@ -192,3 +192,10 @@ unseen seed. Method frozen now: anymal_estimator_graph, using_legged_velocity_un
 tools/legged/hf/anymal_sim_overrides.yaml (commit bf3bdae), inputs /robot2/imu/data + /robot2/fastlio/odometry,
 output /holistic_fusion/opt_odometry_world_imu. No tuning. TEST2 = solo robot2, FAST-LIO backend, seed 401, 600 s.
 Win: ATE and final < FAST-LIO's on TEST2, no divergence. Also reported (not gating): output rate/latency.
+
+## Result 5 (2026-12-18 ~20:45): gate J, TEST2 seed 401 (first recording corrupted by a stray second recorder,
+re-recorded 19:14-20:13 with the flock fix 3937618; same seed, nothing scored on the broken one)
+- FAST-LIO: ATE 0.772 / final 0.932 / max 1.054 (588 s)
+- FAST-LIO + HF without leg (opt): 0.960 / 1.061 / 1.423 (569 s; est after init 0.961 / 1.057)
+-> FAILS. robot2 keeps FAST-LIO. Over three seeds HF-no-leg vs FAST-LIO ATE: 0.622 vs 0.787, 0.299 vs 0.420,
+0.960 vs 0.772 -> not a reliable gain.
