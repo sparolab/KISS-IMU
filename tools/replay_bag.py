@@ -69,8 +69,13 @@ def main():
     ap.add_argument('--frame', choices=['first', 'world'], default='first')
     ap.add_argument('--start', type=float, help='skip messages stamped before this (e.g. the <bag>.start gate)')
     ap.add_argument('--duration', type=float, help='stop this many seconds after the first message used')
+    ap.add_argument('--degrade', default='', help='DEV stress: comma list of T0:T1 (bag stamps, s) where each scan is '
+                    'cropped to an azimuth sector of --degrade-deg around +x (synthetic narrow view)')
+    ap.add_argument('--degrade-deg', type=float, default=20.0)
     ap.add_argument('--set', nargs='*', default=[], dest='overrides', metavar='KEY=VALUE')
     a = ap.parse_args()
+    windows = [tuple(map(float, w.split(':'))) for w in a.degrade.split(',') if w]
+    n_degraded = 0
     cfg = load_config(a.config, a.overrides)
     os.makedirs(a.out, exist_ok=True)
     json.dump(cfg, open(os.path.join(a.out, 'config.json'), 'w'), indent=1)
@@ -109,7 +114,11 @@ def main():
             if odo.pending:                     # a scan may now be complete
                 drain()
         else:
-            odo.add_scan(t, cloud_to_xyz(m))
+            xyz = cloud_to_xyz(m)
+            if any(t0 <= t < t1 for t0, t1 in windows):
+                xyz = xyz[np.abs(np.degrees(np.arctan2(xyz[:, 1], xyz[:, 0]))) <= 0.5 * a.degrade_deg]
+                n_degraded += 1
+            odo.add_scan(t, xyz)
             n_scan += 1
             drain()
         if n_scan and n_scan % 500 == 0 and topic != a.imu:
@@ -123,6 +132,7 @@ def main():
                   ms_mean=float(ms.mean()) if len(ms) else None, ms_p50=float(np.percentile(ms, 50)) if len(ms) else None,
                   ms_p95=float(np.percentile(ms, 95)) if len(ms) else None, ms_max=float(ms.max()) if len(ms) else None,
                   imu_dropped=odo.io.buf.n_dropped, imu_rate=float(odo.io.buf.rate))
+    timing["n_degraded_scans"] = n_degraded
     json.dump(timing, open(os.path.join(a.out, 'timing.json'), 'w'), indent=1)
     json.dump(odo.info, open(os.path.join(a.out, 'info.json'), 'w'), indent=1, default=str)
     print(json.dumps(timing))

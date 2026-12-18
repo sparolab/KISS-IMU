@@ -44,6 +44,9 @@ class LOModule:
         self.map_voxel = cfg['map'].get('voxel', 0.5)
         self._target, self._target_version = None, -1
         self._last_kf = None
+        dg = cfg.get('degeneracy') or {}
+        self.deg_frac = dg.get('frac') if dg.get('enabled') else None   # keep eigen-directions >= frac x median min eig
+        self._min_eigs = []
         self.jump_scale = 1.0     # set by the PGO: widens the jump gate after a LiDAR gap (the prediction drifted)
 
     # ------------------------------------------------------------------ measurement
@@ -56,6 +59,17 @@ class LOModule:
             J = np.eye(6)
             J[3:, 3:] = R_m
             H = np.asarray(res.H)
+            if self.deg_frac is not None:
+                Hs = 0.5 * (H + H.T)
+                ev, V = np.linalg.eigh(Hs)
+                if len(self._min_eigs) >= 20:
+                    keep = ev >= self.deg_frac * float(np.median(self._min_eigs))
+                    if not keep.all():
+                        Vk = V[:, keep]
+                        P = Vk @ Vk.T
+                        H = P @ Hs @ P
+                        self._deg_dropped = int((~keep).sum())
+                self._min_eigs = (self._min_eigs + [float(ev[0])])[-200:]
             if c.get('normalize', 'none') == 'residual':
                 # GICP sums Mahalanobis terms under unit-free point covariances, so H has no physical scale:
                 # divide by the residual variance per inlier dof 
@@ -84,8 +98,11 @@ class LOModule:
         ok = ((res.converged or not self.require_converged) and res.inlier_ratio >= self.min_inlier_ratio
               and stats['jump_m'] <= self.jump_scale * self.max_jump[0]
               and np.radians(stats['jump_deg']) <= self.jump_scale * self.max_jump[1])
+        self._deg_dropped = 0
         info = self._info(res, T[:3, :3]) if ok else None
         stats['accepted'] = bool(ok)
+        if self._deg_dropped:
+            stats['deg_dropped'] = self._deg_dropped
         return LOMeasurement(T[:3, :3], T[:3, 3], info, stats)
 
     # ------------------------------------------------------------------ map

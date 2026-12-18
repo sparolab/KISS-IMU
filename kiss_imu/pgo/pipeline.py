@@ -27,7 +27,7 @@ from scipy.spatial.transform import Rotation
 from kiss_imu.geometry import so3
 from kiss_imu.imu.preintegration import predict
 
-from .factors import BiasFactor, IMUFactor, PoseFactor, PriorFactor
+from .factors import BiasFactor, IMUFactor, PoseFactor, PositionHoldFactor, PriorFactor, ZeroVelocityFactor
 from .graph import SlidingWindowGraph
 from .modules import IOModule, LOModule
 from .state import NodeState
@@ -71,6 +71,22 @@ class SlidingWindowPGO:
         self.gap_ref = gate.get('gap_ref_s')
         self.t_last_lo = None
         self.log_lo_pose = bool(cfg.get('log', {}).get('lo_pose', False))   # raw LO pose + info in steps.jsonl
+        # zupt: IMU-only stand-still test over each scan interval -> zero velocity + position hold on the new node
+        self.zupt = cfg.get('zupt') if (cfg.get('zupt') or {}).get('enabled') else None
+
+    def _still(self, t0, t1):
+        z = self.zupt
+        if hasattr(self.io, 'buf'):                       # streaming IO module
+            ts = self.io.buf.t
+            a, b = int(np.searchsorted(ts, t0)), int(np.searchsorted(ts, t1))
+            _, g, ac = self.io.stream(a, b)
+        else:
+            a, b = int(np.searchsorted(self.io.ts, t0)), int(np.searchsorted(self.io.ts, t1))
+            g, ac = self.io.gyr[a:b], self.io.acc[a:b]
+        if b - a < 3:
+            return False
+        return (np.linalg.norm(g, axis=1).mean() < z.get('gyr_mean', 0.03)
+                and np.linalg.norm(ac, axis=1).std() < z.get('acc_std', 0.15))
 
     def _in_outage(self, t):
         o = getattr(self, 'outages', None)
@@ -139,6 +155,10 @@ class SlidingWindowPGO:
             self.graph.add_factor(BiasFactor(i, j, pre.dt, self.io.gyr_rw, self.io.acc_rw, jump))
         if meas is not None and meas.info is not None:
             self.graph.add_factor(PoseFactor(j, meas.R, meas.p, meas.info, self.huber))
+        still = self.zupt is not None and self._still(xi.t, t)
+        if still:
+            self.graph.add_factor(ZeroVelocityFactor(j, self.zupt.get('vel_sigma', 0.01)))
+            self.graph.add_factor(PositionHoldFactor(i, j, self.zupt.get('pos_sigma', 0.005)))
         cost = self.graph.optimize()
 
         if len(self.graph) > self.graph.size:
@@ -159,6 +179,8 @@ class SlidingWindowPGO:
         rec = dict(t=t, cost=cost, dt_ms=1e3 * (time.perf_counter() - tic), lo=meas is not None and meas.info is not None)
         if dark:
             rec['outage'] = True
+        if still:
+            rec['still'] = True
         if rec['lo']:
             self.t_last_lo = t
         if self.estimate_bias:

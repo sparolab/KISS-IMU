@@ -1,0 +1,2 @@
+# robot2 variant ZD (gate Addendum F): Z + D
+base: [avia_z.yaml, avia_d.yaml]

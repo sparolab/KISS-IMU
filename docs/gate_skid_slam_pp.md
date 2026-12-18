@@ -118,3 +118,10 @@ DEV (no real degeneracy in part 1): (a) the plain robot2 DEV of Result 2 (must n
 sector (a synthetic narrow view; windows fixed now, chosen without looking at the trajectory). Pick: lowest (b) ATE
 among variants that pass (a); it gets ONE TEST run (part 0) against FAST-LIO 0.626 / 0.888. None better than V0 on
 (b) -> report, no TEST run.
+
+## Addendum F.1 (2026-12-18 ~16:15, before any variant result): ZUPT thresholds set on DEV
+A functional smoke (8 s, no evaluation) flagged no stand-still at all: the F values (std |acc| < 0.15) assumed a quiet
+IMU, but the standing ANYmal's sim IMU jitters. Measured on DEV only (t >= 312.3 s, GT speed; tools/baro/zupt_stats_dev.py):
+standing intervals have mean |gyr| p99 0.009 rad/s but std |acc| p50 0.65 / p99 1.43 m/s^2; moving (> 0.1 m/s) mean
+|gyr| p50 0.18. New thresholds: mean |gyr| < 0.015 and std |acc| < 1.5 -> standing recall 0.994, moving false
+positives 0.000, slow 0.02-0.1 m/s flagged 0.21. Everything else in F unchanged.

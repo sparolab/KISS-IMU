@@ -1,0 +1,3 @@
+# robot2 variant D (gate Addendum F): LO information only on well-constrained Hessian eigen-directions
+base: avia.yaml
+lo: {degeneracy: {enabled: true, frac: 0.1}}

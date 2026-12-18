@@ -171,3 +171,29 @@ class PoseFactor(Factor):
             w = huber_weight(r, self.huber)
             r, J = w * r, w * J
         return r, {self.keys[0]: J}
+
+
+class ZeroVelocityFactor(Factor):
+    """Stand-still: world velocity of one node is zero (sigma m/s)."""
+    kind = 'zupt'
+
+    def __init__(self, key, sigma):
+        self.keys, self.s = (key,), float(sigma)
+
+    def linearize(self, states):
+        J = np.zeros((3, ND))
+        J[:, VEL] = np.eye(3) / self.s
+        return states[self.keys[0]].v / self.s, {self.keys[0]: J}
+
+
+class PositionHoldFactor(Factor):
+    """Stand-still: p_j = p_i (sigma m)."""
+    kind = 'zupt'
+
+    def __init__(self, i, j, sigma):
+        self.keys, self.s = (i, j), float(sigma)
+
+    def linearize(self, states):
+        Ji, Jj = np.zeros((3, ND)), np.zeros((3, ND))
+        Ji[:, POS], Jj[:, POS] = -np.eye(3) / self.s, np.eye(3) / self.s
+        return (states[self.keys[1]].p - states[self.keys[0]].p) / self.s, {self.keys[0]: Ji, self.keys[1]: Jj}
