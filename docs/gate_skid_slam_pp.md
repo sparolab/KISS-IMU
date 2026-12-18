@@ -22,3 +22,15 @@ Agreed with Coauthor Manager (CM) and SKiD-SLAM++ (12-18). IM runs it; SKiD-SLAM
 3. Real time: three instances at once (one per robot, as in the sim), p95 per-scan processing < 100 ms at 10 Hz, no growing
    backlog. Run only with SKiD-SLAM++'s OK, outside its measurement windows. CPU cores used are reported.
 Otherwise FAIL (or PARTIAL with the per-robot table), reported to CM as is; no re-run with changed settings counts as the gate.
+
+## Addendum A (2026-12-18, before any robot2/robot3 result; robot1 still running): heterogeneous-odometry claim
+Hogyun's intended story: a heterogeneous team needs ONE odometry that holds on every platform; a fixed-noise LIO
+(FAST-LIO) breaks on the legged robot, KISS-IMU's per-run self-supervised IMU denoising fixes that.
+This is a separate claim from the swap gate (which stays as written). Pre-declared reading:
+- H1 (legged): robot2 (ANYmal) ATE RMSE and final error both < FAST-LIO's (0.626 m / 0.888 m), on the TEST bag, and also
+  on the DEV segment (part 1) against FAST-LIO run there by the same runner, so it is not one lucky segment.
+- H2 (no loss elsewhere): robot1 and robot3 ATE within max(0.05 m, 2x FAST-LIO) of FAST-LIO, no divergence.
+- H3 (mechanism): the robot2 gain comes from the IMU path: warm-start KISS-IMU beats the raw-IMU PGO ablation on robot2,
+  and FAST-LIO's robot2 error grows in the turn-in-place / impact intervals (SKiD-SLAM++ noted 35-49 s).
+Claim supported only if H1 and H2 hold; H3 decides whether it can be attributed to the IMU denoising.
+All three robots are reported whatever the outcome.
