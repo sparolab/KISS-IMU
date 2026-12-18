@@ -1,0 +1,13 @@
+# SKiD-SLAM++ Gazebo campus robots, input = fastlio_cloud_filter output (offline: SKiD-SLAM++ lio_check/prep.py):
+# /points in the level LiDAR/IMU frame (LiDAR-IMU extrinsic identity, every point at the scan stamp: no de-skew),
+# /imu unchanged. Warm-start learning from the first 30 s of the run (configs/warmstart.yaml) on top of the PGO.
+base: ../warmstart.yaml
+data:
+  min_range: 1.0
+  max_range: 100.0
+extrinsics:                     # LiDAR -> IMU (x_I = R_I_L x_L + t_I_L); identity: points already in the IMU frame
+  R_I_L: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  t_I_L: [0, 0, 0]
+warmstart:
+  mode: sync                    # sync: deterministic replay (tools/replay_bag.py); the ROS nodes default to process
+  store_voxel: 0.1              # warm-up scans kept for the label rounds, voxelised (memory)

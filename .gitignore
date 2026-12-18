@@ -49,3 +49,5 @@ datasets/
 
 # Released checkpoints
 !checkpoints/**/*.pt
+runs/*
+!runs/GATE.md

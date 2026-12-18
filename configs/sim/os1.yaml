@@ -1,0 +1,3 @@
+# Scout + Ouster OS1 (robot1)
+base: common.yaml
+data: {min_range: 1.0}          # FAST-LIO blind 1.0

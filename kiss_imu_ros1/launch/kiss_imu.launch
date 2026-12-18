@@ -1,0 +1,34 @@
+<launch>
+  <!-- Online KISS-IMU on one IMU + LiDAR pair.
+       roslaunch kiss_imu_ros1 kiss_imu.launch sensor:=os1 imu_topic:=/imu points_topic:=/points -->
+  <arg name="sensor" default="os1"/>   <!-- configs/sim/<sensor>.yaml, or give config:= -->
+  <arg name="config" default="$(find kiss_imu_ros1)/../configs/sim/$(arg sensor).yaml"/>
+  <arg name="imu_topic" default="/imu"/>
+  <arg name="points_topic" default="/points"/>
+  <arg name="odom_topic" default="/kiss_imu/odometry"/>
+  <arg name="odom_frame" default="camera_init"/>
+  <arg name="body_frame" default="body"/>
+  <arg name="frame" default="first"/>            <!-- first: relative to the first scan (FAST-LIO style) | world -->
+  <arg name="warmstart_mode" default="process"/> <!-- process | sync | off -->
+  <arg name="publish_tf" default="true"/>
+  <arg name="publish_path" default="true"/>
+  <arg name="publish_cloud" default="false"/>
+  <arg name="out_dir" default=""/>
+  <arg name="device" default=""/>
+  <arg name="name" default="kiss_imu"/>
+  <node pkg="kiss_imu_ros1" type="kiss_imu_node.py" name="$(arg name)" output="screen" required="true">
+    <param name="config" value="$(arg config)"/>
+    <param name="imu_topic" value="$(arg imu_topic)"/>
+    <param name="points_topic" value="$(arg points_topic)"/>
+    <param name="odom_topic" value="$(arg odom_topic)"/>
+    <param name="odom_frame" value="$(arg odom_frame)"/>
+    <param name="body_frame" value="$(arg body_frame)"/>
+    <param name="frame" value="$(arg frame)"/>
+    <param name="warmstart_mode" value="$(arg warmstart_mode)"/>
+    <param name="publish_tf" value="$(arg publish_tf)"/>
+    <param name="publish_path" value="$(arg publish_path)"/>
+    <param name="publish_cloud" value="$(arg publish_cloud)"/>
+    <param name="out_dir" value="$(arg out_dir)"/>
+    <param name="device" value="$(arg device)"/>
+  </node>
+</launch>

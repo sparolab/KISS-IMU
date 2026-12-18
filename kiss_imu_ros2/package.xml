@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>kiss_imu_ros2</name>
+  <version>0.1.0</version>
+  <description>ROS 2 node for online KISS-IMU (sliding-window LiDAR-inertial PGO with warm-start IMU denoising)</description>
+  <maintainer email="jiwon2@inha.edu">Jiwon Choi</maintainer>
+  <license>BSD-3-Clause</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

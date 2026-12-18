@@ -1,0 +1,3 @@
+# drone + Mid-360 (robot3)
+base: common.yaml
+data: {min_range: 0.8}          # FAST-LIO blind 0.8
