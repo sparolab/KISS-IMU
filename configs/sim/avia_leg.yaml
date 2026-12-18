@@ -1,0 +1,4 @@
+# robot2 (ANYmal C + Avia) with kinematic leg odometry (gate Addendum H): body-frame velocity factor per node.
+# Leg CSV / node input from tools/legged/leg_odometry.py at the LiDAR point (0.25, 0, 0.45) of the base.
+base: avia.yaml
+leg: {enabled: true, sigma: 0.05, spread_gain: 1.0, window_s: 0.05, huber: 3.0}

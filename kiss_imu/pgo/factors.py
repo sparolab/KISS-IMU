@@ -197,3 +197,26 @@ class PositionHoldFactor(Factor):
         Ji, Jj = np.zeros((3, ND)), np.zeros((3, ND))
         Ji[:, POS], Jj[:, POS] = -np.eye(3) / self.s, np.eye(3) / self.s
         return (states[self.keys[1]].p - states[self.keys[0]].p) / self.s, {self.keys[0]: Ji, self.keys[1]: Jj}
+
+
+class LegVelocityFactor(Factor):
+    """Leg odometry: body-frame velocity of the node, R^T v = v_leg (sigma m/s, per axis).
+    Right perturbation R Exp(d): R^T v -> R^T v + [R^T v]x d, so J_rot = [R^T v]x, J_vel = R^T."""
+    kind = 'leg'
+
+    def __init__(self, key, v_body, sigma, huber=None):
+        self.keys, self.v = (key,), np.asarray(v_body, float)
+        self.W = np.diag(1.0 / np.broadcast_to(np.asarray(sigma, float), 3))
+        self.huber = huber
+
+    def linearize(self, states):
+        x = states[self.keys[0]]
+        vb = x.R.T @ x.v
+        J = np.zeros((3, ND))
+        J[:, ROT] = so3.hat(vb)
+        J[:, VEL] = x.R.T
+        r, J = self.W @ (vb - self.v), self.W @ J
+        if self.huber:
+            w = huber_weight(r, self.huber)
+            r, J = w * r, w * J
+        return r, {self.keys[0]: J}

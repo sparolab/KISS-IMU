@@ -27,7 +27,8 @@ from scipy.spatial.transform import Rotation
 from kiss_imu.geometry import so3
 from kiss_imu.imu.preintegration import predict
 
-from .factors import BiasFactor, IMUFactor, PoseFactor, PositionHoldFactor, PriorFactor, ZeroVelocityFactor
+from .factors import (BiasFactor, IMUFactor, LegVelocityFactor, PoseFactor, PositionHoldFactor, PriorFactor,
+                      ZeroVelocityFactor)
 from .graph import SlidingWindowGraph
 from .modules import IOModule, LOModule
 from .state import NodeState
@@ -73,6 +74,22 @@ class SlidingWindowPGO:
         self.log_lo_pose = bool(cfg.get('log', {}).get('lo_pose', False))   # raw LO pose + info in steps.jsonl
         # zupt: IMU-only stand-still test over each scan interval -> zero velocity + position hold on the new node
         self.zupt = cfg.get('zupt') if (cfg.get('zupt') or {}).get('enabled') else None
+        # leg: body-frame velocity from kinematic leg odometry (add_leg), one factor per node from the samples within
+        #   +-window_s of the node stamp (mean); sigma = base + spread (the stance feet's disagreement)
+        self.leg = cfg.get('leg') if (cfg.get('leg') or {}).get('enabled') else None
+        self.leg_buf = []                  # (t, v_body (3,), spread)
+
+    def add_leg(self, t, v_body, spread=0.0):
+        self.leg_buf.append((float(t), np.asarray(v_body, float), float(spread)))
+
+    def _leg_at(self, t):
+        w = self.leg.get('window_s', 0.05)
+        S = [s for s in self.leg_buf if abs(s[0] - t) <= w and np.all(np.isfinite(s[1]))]
+        self.leg_buf = [s for s in self.leg_buf if s[0] > t - 1.0]
+        if not S:
+            return None
+        v = np.mean([s[1] for s in S], 0)
+        return v, self.leg.get('sigma', 0.05) + self.leg.get('spread_gain', 1.0) * max(s[2] for s in S)
 
     def _still(self, t0, t1):
         z = self.zupt
@@ -155,6 +172,9 @@ class SlidingWindowPGO:
             self.graph.add_factor(BiasFactor(i, j, pre.dt, self.io.gyr_rw, self.io.acc_rw, jump))
         if meas is not None and meas.info is not None:
             self.graph.add_factor(PoseFactor(j, meas.R, meas.p, meas.info, self.huber))
+        leg = self._leg_at(t) if self.leg is not None else None
+        if leg is not None:
+            self.graph.add_factor(LegVelocityFactor(j, leg[0], leg[1], self.leg.get('huber')))
         still = self.zupt is not None and self._still(xi.t, t)
         if still:
             self.graph.add_factor(ZeroVelocityFactor(j, self.zupt.get('vel_sigma', 0.01)))
@@ -181,6 +201,8 @@ class SlidingWindowPGO:
             rec['outage'] = True
         if still:
             rec['still'] = True
+        if leg is not None:
+            rec['leg_v'] = np.round(leg[0], 4).tolist()
         if rec['lo']:
             self.t_last_lo = t
         if self.estimate_bias:

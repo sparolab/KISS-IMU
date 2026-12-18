@@ -148,3 +148,11 @@ The aFG0YA bags have no joint states, so a NEW split is needed: two new solo-ANY
 FAST-LIO backend, m3h-solo + kissimu-dev on BARO) with /robot2/{velodyne_points,imu/data,joint_states,tbai/state,
 fastlio/odometry} + GT: DEV = seed 211, TEST = seed 307, each 600 s. TEST is only replayed once, after HF settings are
 fixed on DEV. Gate: HF ATE and final error < FAST-LIO's on TEST, no divergence, real time. Reported whatever happens.
+
+## Addendum H (2026-12-18 ~17:00, before any leg run): KISS-IMU + leg-velocity factor, beside Holistic Fusion
+Hogyun: attach only the legged state-estimation factor. KISS-IMU's own graph (numpy, not GTSAM) gets a
+LegVelocityFactor (R^T v = v_leg, sigma = 0.05 + stance spread, Huber 3; Jacobian checked numerically) from our
+kinematic leg odometry (tools/legged/leg_odometry.py; contacts from tbai, velocity of the LiDAR point 0.25,0,0.45).
+Config configs/sim/avia_leg.yaml (avia.yaml + leg block, values fixed now). Same new split as Addendum G
+(DEV seed 211, TEST seed 307). Compared on TEST: FAST-LIO, KISS-IMU V0, KISS-IMU+leg, FAST-LIO+HF (if HF builds).
+A method "wins" if ATE and final < FAST-LIO's on TEST. Leg sigma / contact order may be tuned on DEV only.

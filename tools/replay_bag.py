@@ -72,9 +72,13 @@ def main():
     ap.add_argument('--degrade', default='', help='DEV stress: comma list of T0:T1 (bag stamps, s) where each scan is '
                     'cropped to an azimuth sector of --degrade-deg around +x (synthetic narrow view)')
     ap.add_argument('--degrade-deg', type=float, default=20.0)
+    ap.add_argument('--leg', help='leg-odometry CSV (tools/legged/leg_odometry.py: t vx vy vz n spread, body frame); '
+                    'fed in time order with the IMU (needs leg.enabled in the config)')
     ap.add_argument('--set', nargs='*', default=[], dest='overrides', metavar='KEY=VALUE')
     a = ap.parse_args()
     windows = [tuple(map(float, w.split(':'))) for w in a.degrade.split(',') if w]
+    leg = np.loadtxt(a.leg, ndmin=2) if a.leg else np.zeros((0, 6))
+    k_leg = 0
     n_degraded = 0
     cfg = load_config(a.config, a.overrides)
     os.makedirs(a.out, exist_ok=True)
@@ -111,6 +115,10 @@ def main():
             w, f = m.angular_velocity, m.linear_acceleration
             odo.add_imu(t, (w.x, w.y, w.z), (f.x, f.y, f.z))
             n_imu += 1
+            while k_leg < len(leg) and leg[k_leg, 0] <= t:     # leg odometry up to this IMU stamp
+                if leg[k_leg, 4] > 0:
+                    odo.add_leg(leg[k_leg, 0], leg[k_leg, 1:4], leg[k_leg, 5])
+                k_leg += 1
             if odo.pending:                     # a scan may now be complete
                 drain()
         else:

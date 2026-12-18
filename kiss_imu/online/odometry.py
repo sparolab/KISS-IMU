@@ -113,6 +113,10 @@ class OnlineKissImu:
     def add_imu(self, t, gyr, acc):
         return self.io.add(float(t), gyr, acc)
 
+    def add_leg(self, t, v_body, spread=0.0):
+        """Leg-odometry velocity of the LiDAR/IMU body point, body frame (used when cfg leg.enabled)."""
+        self.pgo.add_leg(t, v_body, spread)
+
     def add_scan(self, t, points):
         """points (N, 3+) in the LiDAR frame; only x, y, z are used."""
         p = np.asarray(points, float)[:, :3]
