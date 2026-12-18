@@ -93,3 +93,15 @@ tried; V0 is run on DEV only as the reference. V1/V3/V4 dropped. Rule unchanged:
 ## Addendum E.2 (2026-12-18 ~15:15, before any DEV result): one more robot2 DEV candidate
 Hogyun: trust the IMU rotation more. V2r = V2 (avia_kissicp.yaml) + lo.info.rot_sigma = 0.05 (was 0.01): rotation
 led by the IMU, position by KISS-ICP. Same DEV rule; at most one TEST run for the single DEV winner of {V2, V2r}.
+
+## Result 2 (2026-12-18 ~15:40): robot2 DEV (312-600 s, lio_1 GT), BARO
+| variant | ATE | final |
+|---|---|---|
+| V0 as committed (GICP) | 0.033 | 0.021 |
+| V2 KISS-ICP LO | 0.282 | 0.302 |
+| V2r KISS-ICP + rot_sigma 0.05 | 0.298 | 0.367 |
+| FAST-LIO | 0.053 | 0.034 |
+Verdict (E.1/E.2): neither V2 nor V2r beats FAST-LIO on DEV -> no TEST run. KISS-ICP inside KISS-IMU is worse
+than its GICP LO by ~8x here. V0 beats FAST-LIO on DEV but failed TEST (one degenerate stand-still at 67-71 s);
+DEV holds no such event, so it cannot select a fix for it. Secondary TEST (latency 0): robot1 0.187/0.217,
+robot2 2.355/2.662, robot3 0.007/0.008: the denoiser does not change the picture.
