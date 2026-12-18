@@ -185,3 +185,10 @@ adopted: it diverged on full DEV (stand-still degeneracy), so it is not reliable
 Reading: our kinematic leg velocity hurts (x RMS 0.20 m/s vs GT; slip/gait), in both graphs. HF's gain comes
 from its IMU smoother around FAST-LIO, not from the leg term; adopting HF without leg would need its own
 pre-declared gate and a fresh TEST seed (not this one).
+
+## Addendum J (2026-12-18 ~18:30, before any run of it): FAST-LIO + Holistic Fusion WITHOUT leg, fresh TEST
+Hogyun: go with Holistic Fusion. The no-leg variant was only an ablation in Result 4, so it gets its own gate on an
+unseen seed. Method frozen now: anymal_estimator_graph, using_legged_velocity_unary false, overrides
+tools/legged/hf/anymal_sim_overrides.yaml (commit bf3bdae), inputs /robot2/imu/data + /robot2/fastlio/odometry,
+output /holistic_fusion/opt_odometry_world_imu. No tuning. TEST2 = solo robot2, FAST-LIO backend, seed 401, 600 s.
+Win: ATE and final < FAST-LIO's on TEST2, no divergence. Also reported (not gating): output rate/latency.
