@@ -89,7 +89,8 @@ class SlidingWindowPGO:
         if not S:
             return None
         v = np.mean([s[1] for s in S], 0)
-        return v, self.leg.get('sigma', 0.05) + self.leg.get('spread_gain', 1.0) * max(s[2] for s in S)
+        sigma = np.asarray(self.leg.get('sigma', 0.05), float)   # scalar or per-axis [x, y, z] (body frame)
+        return v, sigma + self.leg.get('spread_gain', 1.0) * max(s[2] for s in S)
 
     def _still(self, t0, t1):
         z = self.zupt

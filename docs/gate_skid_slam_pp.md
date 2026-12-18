@@ -156,3 +156,20 @@ kinematic leg odometry (tools/legged/leg_odometry.py; contacts from tbai, veloci
 Config configs/sim/avia_leg.yaml (avia.yaml + leg block, values fixed now). Same new split as Addendum G
 (DEV seed 211, TEST seed 307). Compared on TEST: FAST-LIO, KISS-IMU V0, KISS-IMU+leg, FAST-LIO+HF (if HF builds).
 A method "wins" if ATE and final < FAST-LIO's on TEST. Leg sigma / contact order may be tuned on DEV only.
+
+## Addendum I (2026-12-18 ~17:50, after DEV, before any TEST run): frozen settings for TEST
+Leg odometry check on DEV (first 338 s, vs /gazebo/model_states body velocity at the LiDAR point): axes match
+(diagonal corr x 0.49, y 0.95, z 0.64; RMS x 0.20, y 0.03, z 0.10 m/s); contact order LF,RF,LH,RH is the best of 5
+orders; no time lag (best at 0). x is the weak axis (foot slip / gait), y is clean.
+DEV tuning (avia_leg, partial 333 s then full 600 s; ATE / final m):
+- partial: V0 0.447/0.731, leg 0.05+spread 0.470/0.774; spread_gain 0: sigma 0.40 0.441, 0.25 0.411, 0.15 0.385,
+  0.10 0.314/0.553; anisotropic [0.3,0.15,0.15] 0.469, [1.0,0.05,0.3] 0.450; FAST-LIO 0.639/0.908.
+- full: FAST-LIO 0.787/0.907; KISS-IMU V0 DIVERGES (9.9/21.4, stand-still degeneracy after 333 s);
+  leg sigma 0.10 0.534/0.771, 0.05 0.459/0.491, 0.03 1.148/0.928 (all spread_gain 0).
+- HF (anymal_estimator_graph, sim overrides tools/legged/hf/anymal_sim_overrides.yaml; output = real-time smoother
+  /holistic_fusion/opt_odometry_world_imu; the IMU-propagated est_* topic is 2.9-3.1 m ATE and not used):
+  with leg 0.655/0.790, without leg 0.622/0.751.
+FROZEN for TEST (seed 307, run once): KISS-IMU+leg = avia_leg.yaml with sigma 0.05, spread_gain 0.0;
+FAST-LIO+HF = overrides above, leg velocity on (Addendum G method); HF without leg reported as ablation only.
+Gate unchanged: a method wins if ATE and final < FAST-LIO's on TEST, no divergence; real time (KISS-IMU replay
+68 ms/scan at 10 Hz scans on 6-8 shared BARO cores).

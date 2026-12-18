@@ -1,0 +1,26 @@
+# SKiD-SLAM++ robot2 (Gazebo ANYmal C + Avia) overrides on top of anymal_estimator_graph's no-GNSS configs.
+# Loaded last (it replaces the traj-align launch arg, whose content is repeated below).
+sensor_params:
+  imuRate: 200
+  createStateEveryNthImuMeasurement: 8   # 25 Hz states; admissible stamp deviation = 8/200 = 40 ms (sim IMU stamps jitter under RTF ~0.16)
+  lioOdometryRate: 10
+  leggedOdometryVelocityRate: 50
+  leggedOdometryVelocityDownsampleFactor: 1
+initialization_params:
+  gravityMagnitude: 9.80665
+noise_params:
+  earthRotationCompensation: false
+extrinsics:
+  imuFrame: "hf_imu"
+  baseLinkFrame: "hf_base"
+  initializeZeroYawAndPositionOfFrame: "hf_base"
+  lioOdometryFrame: "hf_lidar"
+  leggedOdometryFrame: "hf_base"
+
+# --- anymal_traj_align_params.yaml (this file replaces that launch arg, so its content is repeated here) ---
+trajectoryAlignment:
+  gnssRate: 10 # [Hz], rate of gnss measurements
+  lidarRate: 10 # [Hz], rate of lidar odometry
+  minimumDistanceHeadingInit: 3.0 # [m], minimal length of trajectory to get yaw between GNSS and Lidar trajectory
+  noMovementDistance: 0.1 # [m], if measurements are below this distance and in time range, robot is considered standing
+  noMovementTime: 1.0 # [s], if measurements is time range and below distance, robot is considered standing
