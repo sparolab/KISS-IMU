@@ -34,3 +34,10 @@ This is a separate claim from the swap gate (which stays as written). Pre-declar
   and FAST-LIO's robot2 error grows in the turn-in-place / impact intervals (SKiD-SLAM++ noted 35-49 s).
 Claim supported only if H1 and H2 hold; H3 decides whether it can be attributed to the IMU denoising.
 All three robots are reported whatever the outcome.
+
+## Addendum B (2026-12-18 13:11, before any robot2 result): per-robot swap for the legged robot only
+Hogyun: if KISS-IMU is better only on the legged robot, it may become that robot's odometry alone. SKiD-SLAM++ already
+selects backends per robot (SKID_R<N>_LIO_BACKEND). Per-robot swap gate for robot2 (ANYmal): Addendum A H1 (TEST and DEV)
++ validity + real time (p95 < 100 ms for the robot2 instance while the other two run FAST-LIO). robot1/robot3 keep FAST-LIO
+unless they pass the original gate. CM's note applies: the same per-robot odometry must then be used by every method in the
+results table, baselines included.
