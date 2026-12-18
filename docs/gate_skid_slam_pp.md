@@ -57,3 +57,17 @@ stopped and set aside (runs/test/_void_*), never evaluated. Rule from here on:
 - SECONDARY (reported, not gating): latency 0, hand-over at t0 + 30 s: the method's ceiling with instant training (the
   README's "released checkpoint at 30 s" row is the same idea).
 - The raw-IMU ablation needs no training and runs now on core 19.
+
+## Result 1 (2026-12-18 14:40): PRIMARY TEST (BARO GPU 3, warm-start sync, latency measured)
+| robot | KISS-IMU ATE / final | raw-IMU PGO ATE / final | FAST-LIO ATE / final | hand-over |
+|---|---|---|---|---|
+| robot1 Scout+OS1 | 0.193 / 0.236 | 0.194 / 0.237 | 0.040 / 0.034 | +225 s (train 195 s) |
+| robot2 ANYmal+Avia | 2.380 / 2.688 | 2.025 / 2.293 | 0.626 / 0.888 | +179 s |
+| robot3 drone+Mid-360 | 0.007 / 0.008 | 0.007 / 0.008 | 0.034 / 0.038 | +192 s |
+Verdict: swap gate FAIL (robot1, robot2). Addendum A H1 FAIL on TEST; Addendum B (legged-only swap) FAIL.
+robot3 alone beats FAST-LIO (5x), from the PGO backbone, not the denoiser (hand-over at 192 s, raw identical).
+robot2 diagnosis (not a tuning input): almost all error enters at 67-71 s while GT path is flat (robot standing);
+LO Hessian min eigenvalue drops from 1e2-1e3 to 12-20 (Avia narrow FOV, degenerate view) and the degenerate LO
+estimates are still accepted (0.2-0.9 m jumps per scan). Both runs share it; their 0.35 m gap appears before
+hand-over (run-to-run variation, not the denoiser). Training latency (180-195 s on a 3090) leaves <= 120 s of
+corrected IMU: the denoiser is not tested by this primary run. Secondary (latency 0) running.

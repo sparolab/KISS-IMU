@@ -31,11 +31,24 @@ from kiss_imu.online.pointcloud import cloud_to_xyz  # noqa: E402
 
 def stamp(msg):
     s = msg.header.stamp
-    return s.sec + 1e-9 * s.nanosec
+    if hasattr(s, 'nanosec'):                       # rosbags / ROS 2 style
+        return s.sec + 1e-9 * s.nanosec
+    return s.secs + 1e-9 * s.nsecs                  # ROS 1 rospy/rosbag style
 
 
 def messages(path, topics):
-    from rosbags.highlevel import AnyReader
+    try:
+        from rosbags.highlevel import AnyReader
+    except ImportError:                             # inside a ROS 1 image: use rosbag (same recorded order)
+        import rosbag
+        with rosbag.Bag(path) as b:
+            have = set(b.get_type_and_topic_info().topics)
+            missing = set(topics) - have
+            if missing:
+                raise SystemExit(f'{path}: no topic(s) {sorted(missing)}; has {sorted(have)}')
+            for topic, m, _ in b.read_messages(topics=topics):
+                yield topic, m
+        return
     from pathlib import Path
     with AnyReader([Path(path)]) as r:
         conns = [c for c in r.connections if c.topic in topics]
